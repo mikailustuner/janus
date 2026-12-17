@@ -8,8 +8,8 @@ FROM rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572
 
 ARG HTTK_VERSION=2.7.4
 ENV DEBIAN_FRONTEND=noninteractive
-# Security fixes after the base image (deploy C3: image scan in CI). Nothing is purged: removing a
-# header package auto-removes runtime libraries R needs (libgomp1).
+# Security fixes after the base image (deploy C3: image scan in CI); the build tools stay until the
+# last layer (httk and any Python wheel compile here) and are removed there.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends python3.12 python3.12-venv \
@@ -36,6 +36,19 @@ COPY data/simulation ./data/simulation
 COPY data/time_machine/compartmental_pk.csv ./data/time_machine/compartmental_pk.csv
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
+
+# Nothing compiles at run time (Rscript + compiled httk, Python), so the compilers and kernel
+# headers (linux-libc-dev: many CVEs without an Ubuntu fix) leave the image. libgomp1/libatomic1
+# are kept by hand: R loads them, and they would go as auto-installed compiler dependencies.
+# APT_REFRESH (deploy.sh passes the date) reruns this layer, so a cached build still gets the
+# day's security updates.
+ARG APT_REFRESH=
+RUN echo "apt refresh: ${APT_REFRESH}" \
+    && apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-mark manual libgomp1 libatomic1 >/dev/null \
+    && apt-get purge -y --auto-remove linux-libc-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --system --uid 10002 --no-create-home simulator
 USER simulator

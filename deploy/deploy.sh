@@ -21,7 +21,8 @@ log "building $tag"
 docker build --quiet -t "janus-api:$tag" --build-arg "JANUS_COMMIT=$full" -f apps/api/Dockerfile . >/dev/null
 docker build --quiet -t "janus-web:$tag" --build-arg "JANUS_COMMIT=$full" -f apps/web/Dockerfile . >/dev/null
 # Simulation worker: R + httk (the first build on the server compiles packages; later builds are cached).
-docker build --quiet -t "janus-simulator:$tag" -f apps/api/simulator.Dockerfile . >/dev/null
+docker build --quiet -t "janus-simulator:$tag" --build-arg "APT_REFRESH=$(date -u +%F)" \
+  -f apps/api/simulator.Dockerfile . >/dev/null
 
 # Staging check on a copy of the production database, before anything of production is touched.
 if [ -d "$STAGING_DIR" ]; then
