@@ -9,7 +9,7 @@ name="janus-restore-check-$$"
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 docker run -d --name "$name" --network none -e POSTGRES_PASSWORD="$(head -c 18 /dev/urandom | base64)" \
-  -e POSTGRES_DB=janus postgres:16.15-bookworm >/dev/null
+  -e POSTGRES_DB=janus postgres:16.16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa >/dev/null
 for _ in $(seq 60); do
   docker exec "$name" pg_isready -U postgres -d janus -q 2>/dev/null && break
   sleep 1

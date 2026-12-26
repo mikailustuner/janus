@@ -21,7 +21,7 @@ x-hardening: &hardening
 services:
   postgres:
     <<: *hardening
-    image: postgres:16.15-bookworm
+    image: postgres:16.16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
     user: "999:999"
     # No statement text, parameters or failing rows in the server log (privacy.md, DP6).
     command:
@@ -173,7 +173,7 @@ services:
 
   cloudflared:
     <<: *hardening
-    image: cloudflare/cloudflared:2026.10.7
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     # The credential files belong to the deploy user (mode 600); the container reads them as that user.
     user: "${JANUS_UID:?Set JANUS_UID in .env}:${JANUS_GID:?Set JANUS_GID in .env}"
     command: ["tunnel", "--post-quantum", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]

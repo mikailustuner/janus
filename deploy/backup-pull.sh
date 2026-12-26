@@ -39,7 +39,7 @@ case "$mode" in
     $ssh_cmd "$BACKUP_SOURCE" pg_dump > "$part"
     # A complete custom-format dump starts with PGDMP and its table of contents can be listed.
     [ "$(head -c 5 "$part")" = "PGDMP" ]
-    docker run --rm -i --network none postgres:16.15-bookworm pg_restore --list < "$part" > /dev/null
+    docker run --rm -i --network none postgres:16.16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa pg_restore --list < "$part" > /dev/null
     $ssh_cmd "$BACKUP_SOURCE" releases.log > "$dir/releases-$stamp.log"
     mv "$part" "$dir/janus-$stamp.dump"
     prune "$dir" 'janus-*.dump' 14

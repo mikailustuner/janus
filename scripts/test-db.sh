@@ -12,7 +12,7 @@ trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 docker run -d --name "$name" -p 127.0.0.1::5432 --tmpfs /var/lib/postgresql/data \
   -e POSTGRES_DB=janus_test -e POSTGRES_USER=janus -e POSTGRES_PASSWORD="$password" \
-  postgres:16.15-bookworm postgres -c log_error_verbosity=terse -c log_min_error_statement=panic \
+  postgres:16.16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa postgres -c log_error_verbosity=terse -c log_min_error_statement=panic \
   -c log_statement=none -c log_min_duration_statement=-1 -c fsync=off >/dev/null
 port="$(docker port "$name" 5432/tcp | head -n 1 | sed 's/.*://')"
 # The image's init script restarts the server once; wait until it answers queries.
