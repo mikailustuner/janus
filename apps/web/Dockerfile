@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Janus web (Next.js standalone). Build context: repository root.
 # Base images are multi-arch (linux/amd64, linux/arm64).
-FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /app
@@ -24,7 +24,7 @@ COPY apps/web ./apps/web
 RUN node apps/web/scripts/vendor-assets.mjs
 RUN pnpm --filter @janus/web build
 
-FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runner
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runner
 # Security fixes after the base image, and no package managers at run time: npm and corepack (and
 # their bundled modules) are not needed to serve the standalone build (deploy C3: image scan in CI).
 RUN apk upgrade --no-cache \
